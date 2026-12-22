@@ -1,0 +1,852 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CSIR-NET Diagnostic</title>
+    <style>
+        :root {
+            --bg: #0b0b0d;
+            --panel: #141416;
+            --panel-2: #1b1b1f;
+            --border: #2a2a30;
+            --text: #f4f4f5;
+            --muted: #a1a1aa;
+            --blue: #4f7cff;
+            --blue-2: #315bd6;
+            --green: #39d98a;
+            --danger: #ff6b6b;
+        }
+
+        * { box-sizing: border-box; }
+
+        body {
+            margin: 0;
+            background: var(--bg);
+            color: var(--text);
+            font-family: Inter, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+        }
+
+        button, input, select { font: inherit; }
+
+        .hidden { display: none !important; }
+
+        main {
+            min-height: 100vh;
+        }
+
+        .landing {
+            width: min(760px, 100%);
+            margin: 0 auto;
+            padding: 28px 24px 70px;
+        }
+
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 10px 0 34px;
+        }
+
+        .brand {
+            font-weight: 700;
+            letter-spacing: -0.02em;
+        }
+
+        .badge {
+            color: #6f8fff;
+            font-size: 13px;
+            font-weight: 600;
+        }
+
+        .hero {
+            text-align: center;
+            padding: 48px 0 36px;
+        }
+
+        .hero h1 {
+            max-width: 650px;
+            margin: 0 auto 24px;
+            font-size: clamp(38px, 7vw, 64px);
+            line-height: 1.04;
+            letter-spacing: -0.045em;
+        }
+
+        .hero h1 span { color: var(--blue); }
+
+        .hero p {
+            max-width: 610px;
+            margin: 0 auto 30px;
+            color: var(--muted);
+            line-height: 1.7;
+            font-size: 16px;
+        }
+
+        .button {
+            border: 0;
+            border-radius: 10px;
+            padding: 14px 20px;
+            background: var(--blue);
+            color: white;
+            font-weight: 700;
+            cursor: pointer;
+            transition: 0.2s ease;
+        }
+
+        .button:hover { background: var(--blue-2); transform: translateY(-1px); }
+        .button:disabled { opacity: 0.55; cursor: wait; transform: none; }
+
+        .feature-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 14px;
+            margin-top: 28px;
+        }
+
+        .feature-card, .report-card {
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 20px;
+            background: rgba(255,255,255,0.015);
+        }
+
+        .feature-card strong {
+            display: block;
+            margin-bottom: 8px;
+        }
+
+        .feature-card p {
+            color: var(--muted);
+            margin: 0;
+            font-size: 13px;
+            line-height: 1.5;
+        }
+
+        /* Auth */
+        .auth-screen {
+            position: fixed;
+            inset: 0;
+            z-index: 50;
+            display: grid;
+            place-items: center;
+            padding: 20px;
+            background: rgba(0,0,0,0.72);
+            backdrop-filter: blur(8px);
+        }
+
+        .auth-card {
+            width: min(430px, 100%);
+            background: var(--panel);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 28px;
+            position: relative;
+            box-shadow: 0 30px 80px rgba(0,0,0,0.45);
+        }
+
+        .auth-card h2 { margin: 0 0 8px; }
+        .auth-card > p { color: var(--muted); line-height: 1.5; }
+
+        .close-button {
+            position: absolute;
+            right: 14px;
+            top: 10px;
+            border: 0;
+            background: transparent;
+            color: var(--muted);
+            font-size: 26px;
+            cursor: pointer;
+        }
+
+        .auth-card label {
+            display: block;
+            margin: 18px 0 7px;
+            font-size: 13px;
+            font-weight: 600;
+        }
+
+        .auth-card input {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            background: #202024;
+            color: var(--text);
+            outline: none;
+        }
+
+        .auth-card input:focus {
+            border-color: var(--blue);
+        }
+
+        .auth-submit {
+            width: 100%;
+            margin-top: 20px;
+        }
+
+        .auth-message, .test-message {
+            min-height: 20px;
+            color: var(--muted);
+            font-size: 13px;
+            line-height: 1.4;
+        }
+
+        .text-button {
+            border: 0;
+            background: transparent;
+            color: #6f8fff;
+            cursor: pointer;
+            padding: 8px 0;
+            font-size: 13px;
+        }
+
+        /* Test */
+        .test-shell, .report-shell {
+            width: min(900px, 100%);
+            margin: 0 auto;
+            padding: 24px;
+        }
+
+        .test-topbar {
+            position: sticky;
+            top: 0;
+            z-index: 10;
+            background: rgba(11,11,13,0.94);
+            backdrop-filter: blur(10px);
+            padding: 10px 0 18px;
+        }
+
+        .test-topline {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+            color: var(--muted);
+            font-size: 13px;
+        }
+
+        .part-badge {
+            color: white;
+            background: var(--panel-2);
+            border: 1px solid var(--border);
+            border-radius: 999px;
+            padding: 7px 12px;
+            font-weight: 700;
+        }
+
+        .timer {
+            font-variant-numeric: tabular-nums;
+            color: #d4d4d8;
+        }
+
+        .progress-track {
+            height: 5px;
+            margin-top: 14px;
+            background: #24242a;
+            border-radius: 999px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            width: 0;
+            background: var(--blue);
+            transition: width 0.25s ease;
+        }
+
+        .question-card {
+            margin-top: 32px;
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            background: var(--panel);
+            padding: clamp(22px, 4vw, 38px);
+        }
+
+        .question-code {
+            color: var(--muted);
+            font-size: 12px;
+            margin-bottom: 16px;
+        }
+
+        .question-text {
+            font-size: clamp(18px, 2.5vw, 23px);
+            line-height: 1.55;
+            white-space: pre-wrap;
+        }
+
+        .options {
+            display: grid;
+            gap: 12px;
+            margin-top: 28px;
+        }
+
+        .option-button {
+            width: 100%;
+            display: flex;
+            align-items: flex-start;
+            gap: 14px;
+            text-align: left;
+            border: 1px solid var(--border);
+            border-radius: 11px;
+            padding: 16px;
+            background: #18181b;
+            color: var(--text);
+            cursor: pointer;
+            line-height: 1.5;
+        }
+
+        .option-button:hover { border-color: #4a4a55; }
+        .option-button.selected {
+            border-color: var(--blue);
+            background: rgba(79,124,255,0.10);
+        }
+
+        .option-key {
+            flex: 0 0 30px;
+            width: 30px;
+            height: 30px;
+            display: grid;
+            place-items: center;
+            border: 1px solid #3a3a42;
+            border-radius: 7px;
+            font-weight: 700;
+            color: #c4c4ca;
+        }
+
+        .selected .option-key {
+            background: var(--blue);
+            border-color: var(--blue);
+            color: white;
+        }
+
+        .confidence-row {
+            margin-top: 26px;
+            padding-top: 20px;
+            border-top: 1px solid var(--border);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 18px;
+        }
+
+        .confidence-row label {
+            color: var(--muted);
+            font-size: 13px;
+        }
+
+        .confidence-row select {
+            min-width: 180px;
+            padding: 9px 11px;
+            border-radius: 8px;
+            border: 1px solid var(--border);
+            background: #202024;
+            color: var(--text);
+        }
+
+        .test-actions {
+            display: flex;
+            justify-content: space-between;
+            gap: 12px;
+            margin-top: 18px;
+        }
+
+        .secondary-button, .danger-button {
+            border: 1px solid var(--border);
+            border-radius: 9px;
+            padding: 12px 16px;
+            cursor: pointer;
+            font-weight: 700;
+        }
+
+        .secondary-button {
+            background: var(--panel-2);
+            color: var(--text);
+        }
+
+        .danger-button {
+            background: transparent;
+            color: #ff9090;
+            border-color: #5a2c2c;
+        }
+
+        .secondary-button:disabled, .danger-button:disabled {
+            opacity: 0.45;
+            cursor: not-allowed;
+        }
+
+        /* Report */
+        .report-header {
+            padding: 36px 0 24px;
+        }
+
+        .report-header h1 {
+            margin: 0 0 10px;
+            font-size: clamp(32px, 6vw, 52px);
+            letter-spacing: -0.04em;
+        }
+
+        .report-header p {
+            color: var(--muted);
+            line-height: 1.6;
+            max-width: 700px;
+        }
+
+        .metric-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 12px;
+            margin: 20px 0;
+        }
+
+        .metric {
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 18px;
+            background: var(--panel);
+        }
+
+        .metric span {
+            display: block;
+            color: var(--muted);
+            font-size: 12px;
+            margin-bottom: 8px;
+        }
+
+        .metric strong {
+            font-size: 25px;
+        }
+
+        .report-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 14px;
+            margin-top: 14px;
+        }
+
+        .report-card h3 { margin-top: 0; }
+
+        .report-row {
+            display: flex;
+            justify-content: space-between;
+            gap: 16px;
+            padding: 11px 0;
+            border-bottom: 1px solid #24242a;
+            color: #d8d8dc;
+            font-size: 13px;
+        }
+
+        .report-row:last-child { border-bottom: 0; }
+
+        .report-row strong { color: white; }
+
+        .diagnostic-item {
+            padding: 13px 0;
+            border-bottom: 1px solid #24242a;
+        }
+
+        .diagnostic-item:last-child { border-bottom: 0; }
+
+        .diagnostic-item-name {
+            font-weight: 700;
+            margin-bottom: 4px;
+        }
+
+        .diagnostic-item-detail, .muted {
+            color: var(--muted);
+            font-size: 13px;
+        }
+
+        .report-note {
+            margin-top: 16px;
+            color: var(--muted);
+            font-size: 12px;
+            line-height: 1.6;
+        }
+
+        @media (max-width: 700px) {
+            .feature-grid, .metric-grid, .report-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .confidence-row {
+                align-items: flex-start;
+                flex-direction: column;
+            }
+
+            .confidence-row select {
+                width: 100%;
+            }
+
+            .test-shell, .report-shell, .landing {
+                padding-left: 16px;
+                padding-right: 16px;
+            }
+        }
+        .study-plan-item {
+            padding: 12px 0;
+            margin: 0;
+            border-bottom: 1px solid var(--border);
+            background: transparent;
+        }
+
+        .study-plan-item:last-child {
+            border-bottom: 0;
+        }
+
+        .study-plan-item h4 {
+            margin: 0 0 6px;
+            color: var(--text);
+            font-size: 15px;
+        }
+
+        .study-plan-item p {
+            margin: 4px 0 0;
+            color: var(--muted);
+            font-size: 13px;
+            line-height: 1.55;
+        }
+
+        .study-plan-item .study-plan-action {
+            color: #d4d4d8;
+        }
+    </style>
+</head>
+<body>
+
+<main>
+    <!-- LANDING -->
+    <section id="landingScreen" class="landing">
+        
+        <header style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;">
+    <div class="brand">CSIR-NET Diagnostic</div>
+    <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;">
+        <div class="badge">CSIR-NET Life Sciences • Diagnostic</div>
+        <button type="button" id="adminNavButton" class="secondary-button hidden">
+            Admin payments
+        </button>
+        <button type="button" id="accountButton" class="secondary-button">
+            Checking account...
+        </button>
+    </div>
+</header>
+
+        <div class="hero">
+            <h1>
+                Don't just find out<br>
+                <span>how much you know.</span><br>
+                Find out why you lose marks.
+            </h1>
+
+            <p>
+                A diagnostic assessment for CSIR-NET Life Sciences that analyses
+                your strengths, weaknesses, reasoning patterns, and areas that need attention.
+            </p>
+
+            <div class="hero-actions" style="display:flex;gap:12px;flex-wrap:wrap;margin-top:24px;">
+                <button class="button" id="startButton">
+                    Start Free Diagnostic · 25 Questions →
+                </button>
+                <button class="button secondary-button" id="startDeepButton" style="background:#263449;border:1px solid #53657d;">
+                    Unlock Deep Diagnostic · ₹49 →
+                </button>
+            </div>
+            <p class="muted" style="margin-top:12px;"> 
+                Free diagnostic: 25 questions. Deep diagnostic: 150 questions · ₹49.
+            </p>
+        </div>
+
+        <div class="feature-grid">
+            <div class="feature-card">
+                <strong>14 Units</strong>
+                <p>Questions spanning the Life Sciences syllabus.</p>
+            </div>
+
+            <div class="feature-card">
+                <strong>Beyond Accuracy</strong>
+                <p>Understand performance by skill, question type, difficulty and reasoning.</p>
+            </div>
+
+            <div class="feature-card">
+                <strong>Personal Diagnostic</strong>
+                <p>See where your preparation needs attention after the test.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- TEST -->
+    <section id="testScreen" class="test-shell hidden">
+        <div class="test-topbar">
+            <div class="test-topline">
+                <span id="progressText">Question 1 of 25</span>
+                <span id="partBadge" class="part-badge">Part A</span>
+                <span class="timer">Time <strong id="timerText">00:00</strong></span>
+            </div>
+
+            <div class="progress-track">
+                <div id="progressFill" class="progress-fill"></div>
+            </div>
+        </div>
+
+        <div class="question-card">
+            <div id="questionCode" class="question-code">Question</div>
+            <div id="questionText" class="question-text"></div>
+
+            <div id="optionsContainer" class="options"></div>
+
+            <div class="confidence-row">
+                <label for="confidenceSelect">
+                    How confident are you in your answer?
+                </label>
+
+                <select id="confidenceSelect">
+                    <option value="">Choose confidence</option>
+                    <option value="1">1 — Very unsure</option>
+                    <option value="2">2 — Unsure</option>
+                    <option value="3">3 — Moderate</option>
+                    <option value="4">4 — Confident</option>
+                    <option value="5">5 — Very confident</option>
+                </select>
+            </div>
+
+            <p id="testMessage" class="test-message"></p>
+        </div>
+
+        <div class="test-actions">
+            <button id="previousButton" class="secondary-button">← Previous</button>
+
+            <div style="display:flex;gap:10px;">
+                <button id="nextButton" class="button">Save & Next →</button>
+                <button id="submitButton" class="danger-button hidden">Submit Diagnostic</button>
+            </div>
+        </div>
+    </section>
+
+    <!-- REPORT -->
+    <section id="reportScreen" class="report-shell hidden">
+        <div class="report-header">
+            <div class="badge">Diagnostic complete</div>
+            <h1>Your diagnostic report</h1>
+            <p id="reportSummary"></p>
+        </div>
+
+        <div class="metric-grid">
+            <div class="metric">
+                <span>Score</span>
+                <strong id="reportScore">0</strong>
+            </div>
+
+            <div class="metric">
+                <span>Accuracy</span>
+                <strong id="reportAccuracy">0%</strong>
+            </div>
+
+            <div class="metric">
+                <span>Attempted</span>
+                <strong id="reportAttempted">0/0</strong>
+            </div>
+
+            <div class="metric">
+                <span>Total time</span>
+                <strong id="reportTime">0s</strong>
+            </div>
+        </div>
+
+        <div class="report-grid">
+            <div class="report-card">
+                <h3>Areas needing attention</h3>
+                <div id="weakUnits"></div>
+            </div>
+
+            <div class="report-card">
+                <h3>Weak subtopics</h3>
+                <div id="weakSubtopics"></div>
+            </div>
+
+            <div class="report-card">
+                <h3>Speed & accuracy</h3>
+                <div id="reportSpeed"></div>
+            </div>
+
+            <div class="report-card">
+                <h3>Potential misconception signals</h3>
+                <div id="misconceptionBox"></div>
+            </div>
+
+            <div class="report-card">
+                <h3>Current strengths</h3>
+                <div id="strengthsBox"></div>
+            </div>
+
+            <div class="report-card">
+                <h3>What this means</h3>
+                <p class="muted">
+                    This report is generated from your answers, confidence ratings,
+                    question metadata and time data. It is diagnostic evidence—not a
+                    definitive judgment of your ability.
+                </p>
+            </div>
+            <div class="report-card" id="studyPlanCard">
+    <h3>Your Recommended Study Plan</h3>
+    <p class="muted">
+        Focus on these areas first based on your diagnostic performance.
+    </p>
+    <div id="studyPlanContent"></div>
+</div>
+        </div>
+
+        <p class="report-note">
+            Scoring follows the current diagnostic backend rules: Part A/B questions
+            use 2 marks, Part C uses 4 marks, and incorrect attempted questions receive
+            25% negative marking.
+        </p>
+
+        <div id="deepUpsell" class="report-card hidden" style="margin-top:24px;">
+            <h2>Want a more complete diagnosis?</h2>
+            <p class="muted">The 25-question test is a quick starting point. The 150-question Deep Diagnostic is designed to give you a broader picture of your topic-level strengths, gaps, reasoning patterns, and problem-solving skills.</p>
+            <p><strong>Planned price: ₹49</strong> · Payments are not enabled yet, so you can try the Deep Diagnostic in preview for now.</p>
+            <button id="upsellDeepButton" class="button">Unlock Deep Diagnostic · ₹49 →</button>
+        </div>
+
+        <button id="restartButton" class="button" style="margin-top:20px;">
+            Return to Home
+        </button>
+    </section>
+
+
+<!-- PAYMENT SCREEN -->
+<section id="paymentScreen" class="report-shell hidden">
+    <button id="backFromPayment" class="secondary-button">← Back</button>
+
+    <div class="report-header">
+        <div class="badge">Deep Diagnostic</div>
+        <h1>Unlock all 150 questions</h1>
+        <p>Complete your payment of ₹49 using any UPI app.</p>
+    </div>
+
+    <div class="report-card" style="text-align:center;">
+        <h2>Pay ₹49</h2>
+        <img
+            src="payment-qr.jpeg"
+            alt="UPI payment QR code"
+            style="width:min(320px,100%);border-radius:12px;margin:16px auto;"
+        >
+        <p><strong>UPI ID:</strong> 8962260961@pthdfc</p>
+        <p class="muted">Enter ₹49 manually in your UPI app.</p>
+        <p class="muted">Payee: Ritika Billore</p>
+    </div>
+
+    <div class="report-card" style="margin-top:16px;">
+        <h3>Already paid?</h3>
+        <form id="paymentForm">
+            <label for="payerName">Name used for payment</label>
+            <input id="payerName" type="text" required
+                style="width:100%;padding:12px;margin:8px 0 16px;">
+
+            <label for="transactionReference">UPI transaction reference / UTR</label>
+            <input id="transactionReference" type="text" required
+                minlength="6" maxlength="100"
+                placeholder="Enter your UPI transaction reference"
+                style="width:100%;padding:12px;margin:8px 0 16px;">
+
+            <button class="button" type="submit" id="submitPaymentButton">
+                Submit Payment Details
+            </button>
+        </form>
+        <div id="paymentMessage" class="muted" aria-live="polite"></div>
+        <button type="button" id="checkPaymentStatus" class="secondary-button">
+    Check Payment Status
+</button>
+
+<p id="paymentStatusMessage" class="muted" aria-live="polite"></p>
+<div id="paymentHistory" class="payment-history">
+    <h3>My Payment History</h3>
+    <div id="paymentHistoryList" class="muted">
+        Your payment history will appear here.
+    </div>
+</div>
+<button type="button" id="startPaidDiagnostic" class="primary-button hidden">
+    Start Deep Diagnostic · 150 Questions →
+</button>
+
+<p class="muted">
+    Your access will be activated after we verify your payment.
+    Please keep your UPI transaction reference for future communication.
+</p>
+    </div>
+</section>
+
+<!-- ADMIN PAYMENT PANEL -->
+<section id="adminScreen" class="report-shell hidden">
+    <button id="backFromAdmin" class="secondary-button">← Back to Home</button>
+
+    <div class="report-header">
+        <div class="badge">Administrator</div>
+        <h1>Payment Management</h1>
+        <p>Review student payment requests and activate Deep Diagnostic access.</p>
+    </div>
+
+    <div class="report-card">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;">
+            <h3>Payment Requests</h3>
+            <button id="refreshAdminPayments" class="secondary-button">
+                Refresh Requests
+            </button>
+        </div>
+        <p id="adminPaymentMessage" class="muted" aria-live="polite">
+            Loading payment requests...
+        </p>
+        <div id="adminPaymentList"></div>
+    </div>
+</section>
+</main>
+
+<!-- AUTH MODAL -->
+<div id="authScreen" class="auth-screen hidden">
+    <div class="auth-card">
+        <button id="closeAuth" class="close-button">×</button>
+
+        <h2 id="authTitle">Create your account</h2>
+        <p id="authDescription">
+            Create an account to save your diagnostic report.
+        </p>
+
+        <form id="authForm">
+            <label for="email">Email</label>
+            <input
+                type="email"
+                id="email"
+                placeholder="you@example.com"
+                autocomplete="username"
+                required
+            >
+
+            <label for="password">Password</label>
+            <input
+                type="password"
+                id="password"
+                placeholder="Enter your password"
+                autocomplete="current-password"
+                required
+                minlength="6"
+            >
+
+            <button type="submit" class="button auth-submit">
+                Create Account
+            </button>
+        </form>
+
+        <p id="authMessage" class="auth-message"></p>
+
+        <button id="toggleAuth" class="text-button">
+            Already have an account? Sign in
+        </button>
+    </div>
+</div>
+
+<!-- Supabase must load before auth.js/app.js -->
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="auth.js"></script>
+<script src="app.js"></script>
+
+</body>
+</html>
