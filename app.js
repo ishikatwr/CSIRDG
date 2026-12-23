@@ -88,6 +88,7 @@ function closeAuthModal() {
 function setAuthMode(signIn) {
     isSignInMode = signIn;
     authMessage.textContent = "";
+    document.getElementById("forgotPasswordButton")?.classList.toggle("hidden", !signIn);
 
     if (signIn) {
         authTitle.textContent = "Welcome back";
@@ -312,7 +313,10 @@ async function refreshAccountUI() {
 
 supabaseClient.auth.onAuthStateChange(() => {
     // Defer to avoid running Supabase calls inside its auth callback lock.
-    setTimeout(refreshAccountUI, 0);
+    setTimeout(() => {
+        refreshAccountUI();
+        refreshDeepAccess();
+    }, 0);
 });
 
 async function callEdgeFunction(functionName, body, session) {
@@ -560,6 +564,11 @@ async function submitDiagnostic() {
         }
 
         const completedTestSlug = state?.testSlug || "free-diagnostic-25";
+        if (completedTestSlug === "deep-diagnostic-150" && state?.attemptId) {
+            // Keep only the attempt ID so the saved report can be reopened after login
+            // in this browser. No answers or question keys are stored here.
+            localStorage.setItem("csirdg:completedDeepAttemptId", state.attemptId);
+        }
         clearLocalState(completedTestSlug);
         state = { testSlug: completedTestSlug };
         renderReport(data, completedTestSlug);
@@ -812,9 +821,116 @@ async function openPaymentScreen() {
     }
 }
 
-startDeepButton.addEventListener("click", openPaymentScreen);
+const DEEP_COMPLETED_ATTEMPT_KEY = "csirdg:completedDeepAttemptId";
+let deepAccessStatus = "unknown"; // unknown | locked | active
 
-upsellDeepButton.addEventListener("click", openPaymentScreen);
+async function hasActiveDeepEntitlement(session) {
+    const now = new Date().toISOString();
+    const { data, error } = await supabaseClient
+        .from("entitlements")
+        .select("id")
+        .eq("user_id", session.user.id)
+        .eq("test_kind", "deep_diagnostic")
+        .eq("status", "active")
+        .or(`expires_at.is.null,expires_at.gt.${now}`)
+        .limit(1);
+
+    if (error) throw error;
+    return Array.isArray(data) && data.length > 0;
+}
+
+function setDeepButtonForAccess(isActive) {
+    deepAccessStatus = isActive ? "active" : "locked";
+    const completedAttemptId = localStorage.getItem(DEEP_COMPLETED_ATTEMPT_KEY);
+
+    if (startDeepButton) {
+        startDeepButton.textContent = isActive
+            ? (completedAttemptId
+                ? "View My Deep Diagnostic Results →"
+                : "Start Deep Diagnostic · 150 Questions →")
+            : "Unlock Deep Diagnostic · ₹49 →";
+    }
+    if (upsellDeepButton) {
+        upsellDeepButton.textContent = isActive
+            ? (completedAttemptId
+                ? "View My Deep Diagnostic Results →"
+                : "Start Deep Diagnostic · 150 Questions →")
+            : "Unlock Deep Diagnostic · ₹49 →";
+    }
+}
+
+async function refreshDeepAccess() {
+    const session = await getSession();
+    if (!session) {
+        setDeepButtonForAccess(false);
+        return;
+    }
+
+    try {
+        const active = await hasActiveDeepEntitlement(session);
+        setDeepButtonForAccess(active);
+    } catch (error) {
+        // Fail closed: keep the payment route if access cannot be verified.
+        console.warn("Could not refresh Deep Diagnostic access:", error);
+        setDeepButtonForAccess(false);
+    }
+}
+
+async function openDeepDiagnosticFromLanding() {
+    const session = await getSession();
+    if (!session) {
+        await openPaymentScreen();
+        return;
+    }
+
+    let active = deepAccessStatus === "active";
+    try {
+        active = await hasActiveDeepEntitlement(session);
+        setDeepButtonForAccess(active);
+    } catch (error) {
+        console.error("Deep Diagnostic access check failed:", error);
+        alert("We couldn't verify your Deep Diagnostic access. Please try again.");
+        return;
+    }
+
+    if (!active) {
+        await openPaymentScreen();
+        return;
+    }
+
+    const completedAttemptId = localStorage.getItem(DEEP_COMPLETED_ATTEMPT_KEY);
+    if (completedAttemptId) {
+        const button = startDeepButton || upsellDeepButton;
+        if (button) {
+            button.disabled = true;
+            button.textContent = "Loading your report…";
+        }
+        try {
+            const reportData = await callEdgeFunction(
+                "submit-attempt",
+                { attempt_id: completedAttemptId },
+                session
+            );
+            if (!reportData?.result) {
+                throw new Error("Your saved report could not be loaded.");
+            }
+            state = { testSlug: "deep-diagnostic-150" };
+            renderReport(reportData, "deep-diagnostic-150");
+        } catch (error) {
+            console.error("Could not restore Deep Diagnostic report:", error);
+            alert("We couldn't reopen the saved report. You can contact support for help.");
+        } finally {
+            setDeepButtonForAccess(true);
+            if (button) button.disabled = false;
+        }
+        return;
+    }
+
+    await beginDiagnostic("deep-diagnostic-150");
+}
+
+startDeepButton.addEventListener("click", openDeepDiagnosticFromLanding);
+upsellDeepButton.addEventListener("click", openDeepDiagnosticFromLanding);
 
 backFromPayment.addEventListener("click", () => {
     showScreen(landingScreen);
@@ -1041,6 +1157,7 @@ restartButton.addEventListener("click", async () => {
 });
 
 showScreen(landingScreen);
+refreshDeepAccess();
 
 
 
@@ -1136,6 +1253,7 @@ async function loadAdminPayments() {
 
                         alert("Payment approved. Deep Diagnostic access activated.");
                         await loadAdminPayments();
+                        await refreshDeepAccess();
                     } catch (error) {
                         alert(error.message);
                         approve.disabled = false;

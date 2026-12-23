@@ -483,32 +483,38 @@
             }
         }
         .study-plan-item {
-            padding: 12px 0;
-            margin: 0;
-            border-bottom: 1px solid var(--border);
-            background: transparent;
-        }
+    padding: 14px;
+    margin: 12px 0;
+    border: 1px solid var(--border-color, #e5e7eb);
+    border-radius: 10px;
+    background: var(--card-bg, #fff);
+}
 
-        .study-plan-item:last-child {
-            border-bottom: 0;
-        }
+.study-plan-item h4 {
+    margin: 0 0 8px;
+    font-size: 15px;
+}
 
-        .study-plan-item h4 {
-            margin: 0 0 6px;
-            color: var(--text);
-            font-size: 15px;
-        }
+.study-plan-item p {
+    margin: 0;
+    line-height: 1.5;
+    color: var(--muted, #666);
+}
 
-        .study-plan-item p {
-            margin: 4px 0 0;
-            color: var(--muted);
-            font-size: 13px;
-            line-height: 1.55;
+        .contact-footer {
+            margin-top: 54px; padding: 24px 20px;
+            border: 1px solid var(--border); border-radius: 16px;
+            background: var(--panel); text-align: center;
         }
-
-        .study-plan-item .study-plan-action {
-            color: #d4d4d8;
+        .contact-footer h2 { margin: 0 0 8px; font-size: 19px; }
+        .contact-footer p { margin: 0 0 16px; color: var(--muted); line-height: 1.6; }
+        .contact-links { display:flex; justify-content:center; align-items:center; gap:12px; flex-wrap:wrap; }
+        .contact-links a {
+            display:inline-block; color:var(--text); text-decoration:none;
+            border:1px solid var(--border); background:var(--panel-2);
+            padding:10px 15px; border-radius:10px; font-weight:600;
         }
+        .contact-links a:hover { border-color:var(--blue); color:#9db4ff; }
     </style>
 </head>
 <body>
@@ -516,19 +522,13 @@
 <main>
     <!-- LANDING -->
     <section id="landingScreen" class="landing">
-        
-        <header style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;">
-    <div class="brand">CSIR-NET Diagnostic</div>
-    <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;">
-        <div class="badge">CSIR-NET Life Sciences • Diagnostic</div>
-        <button type="button" id="adminNavButton" class="secondary-button hidden">
-            Admin payments
-        </button>
-        <button type="button" id="accountButton" class="secondary-button">
-            Checking account...
-        </button>
-    </div>
-</header>
+        <header>
+            <div class="brand">CSIR-NET Diagnostic</div>
+            <div style="display:flex;align-items:center;gap:14px;flex-wrap:wrap;">
+                <div class="badge">CSIR-NET Life Sciences • Diagnostic</div>
+                <button id="accountButton" type="button" class="button">Log in / Sign up</button>
+            </div>
+        </header>
 
         <div class="hero">
             <h1>
@@ -571,6 +571,15 @@
                 <p>See where your preparation needs attention after the test.</p>
             </div>
         </div>
+
+        <footer class="contact-footer">
+            <h2>Need help or have a suggestion?</h2>
+            <p>Facing an issue, or have a recommendation or feedback? Feel free to reach out directly.</p>
+            <div class="contact-links">
+                <a href="https://wa.me/918962260961" target="_blank" rel="noopener noreferrer">WhatsApp: 8962260961</a>
+                <a href="mailto:ending2030@gmail.com">Email: ending2030@gmail.com</a>
+            </div>
+        </footer>
     </section>
 
     <!-- TEST -->
@@ -704,7 +713,7 @@
             <h2>Want a more complete diagnosis?</h2>
             <p class="muted">The 25-question test is a quick starting point. The 150-question Deep Diagnostic is designed to give you a broader picture of your topic-level strengths, gaps, reasoning patterns, and problem-solving skills.</p>
             <p><strong>Planned price: ₹49</strong> · Payments are not enabled yet, so you can try the Deep Diagnostic in preview for now.</p>
-            <button id="upsellDeepButton" class="button">Unlock Deep Diagnostic · ₹49 →</button>
+            <button id="upsellDeepButton" class="button">Try Deep Diagnostic (Preview) →</button>
         </div>
 
         <button id="restartButton" class="button" style="margin-top:20px;">
@@ -774,30 +783,6 @@
 </p>
     </div>
 </section>
-
-<!-- ADMIN PAYMENT PANEL -->
-<section id="adminScreen" class="report-shell hidden">
-    <button id="backFromAdmin" class="secondary-button">← Back to Home</button>
-
-    <div class="report-header">
-        <div class="badge">Administrator</div>
-        <h1>Payment Management</h1>
-        <p>Review student payment requests and activate Deep Diagnostic access.</p>
-    </div>
-
-    <div class="report-card">
-        <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;">
-            <h3>Payment Requests</h3>
-            <button id="refreshAdminPayments" class="secondary-button">
-                Refresh Requests
-            </button>
-        </div>
-        <p id="adminPaymentMessage" class="muted" aria-live="polite">
-            Loading payment requests...
-        </p>
-        <div id="adminPaymentList"></div>
-    </div>
-</section>
 </main>
 
 <!-- AUTH MODAL -->
@@ -837,9 +822,49 @@
 
         <p id="authMessage" class="auth-message"></p>
 
+        <button id="forgotPasswordButton" type="button" class="text-button hidden">
+            Forgot password?
+        </button>
+
         <button id="toggleAuth" class="text-button">
             Already have an account? Sign in
         </button>
+    </div>
+</div>
+
+<!-- PASSWORD RESET SCREEN -->
+<div id="resetPasswordScreen" class="auth-screen hidden">
+    <div class="auth-card">
+        <h2>Choose a new password</h2>
+        <p class="muted">Enter your new password below.</p>
+
+        <form id="resetPasswordForm">
+            <label for="newPassword">New password</label>
+            <input
+                type="password"
+                id="newPassword"
+                autocomplete="new-password"
+                minlength="6"
+                required
+                placeholder="At least 6 characters"
+            >
+
+            <label for="confirmNewPassword">Confirm new password</label>
+            <input
+                type="password"
+                id="confirmNewPassword"
+                autocomplete="new-password"
+                minlength="6"
+                required
+                placeholder="Enter the password again"
+            >
+
+            <button type="submit" class="button auth-submit">
+                Update Password
+            </button>
+        </form>
+
+        <p id="resetPasswordMessage" class="auth-message" aria-live="polite"></p>
     </div>
 </div>
 
