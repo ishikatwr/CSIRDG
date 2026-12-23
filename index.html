@@ -527,6 +527,7 @@
             <div style="display:flex;align-items:center;gap:14px;flex-wrap:wrap;">
                 <div class="badge">CSIR-NET Life Sciences • Diagnostic</div>
                 <button id="accountButton" type="button" class="button">Log in / Sign up</button>
+                <button id="adminNavButton" type="button" class="button hidden">Admin Payments</button>
             </div>
         </header>
 
@@ -712,8 +713,8 @@
         <div id="deepUpsell" class="report-card hidden" style="margin-top:24px;">
             <h2>Want a more complete diagnosis?</h2>
             <p class="muted">The 25-question test is a quick starting point. The 150-question Deep Diagnostic is designed to give you a broader picture of your topic-level strengths, gaps, reasoning patterns, and problem-solving skills.</p>
-            <p><strong>Planned price: ₹49</strong> · Payments are not enabled yet, so you can try the Deep Diagnostic in preview for now.</p>
-            <button id="upsellDeepButton" class="button">Try Deep Diagnostic (Preview) →</button>
+            <p><strong>Deep Diagnostic: ₹49</strong> · Access is activated after your UPI payment is verified.</p>
+            <button id="upsellDeepButton" class="button">Unlock Deep Diagnostic · ₹49 →</button>
         </div>
 
         <button id="restartButton" class="button" style="margin-top:20px;">
@@ -783,6 +784,25 @@
 </p>
     </div>
 </section>
+
+<!-- ADMIN PAYMENT PANEL -->
+<section id="adminScreen" class="report-shell hidden">
+    <button id="backFromAdmin" class="secondary-button" type="button">← Back to Home</button>
+    <div class="report-header">
+        <div class="badge">Administrator</div>
+        <h1>Payment requests</h1>
+        <p>Review submitted UPI payment details and verify receipt before approving access.</p>
+    </div>
+    <div class="report-card" style="margin-top:16px;">
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;">
+            <h2 style="margin:0;">Deep Diagnostic payments</h2>
+            <button id="refreshAdminPayments" class="button" type="button">Refresh</button>
+        </div>
+        <p id="adminPaymentMessage" class="muted" aria-live="polite">Select Refresh to load payment requests.</p>
+        <div id="adminPaymentList"></div>
+    </div>
+</section>
+
 </main>
 
 <!-- AUTH MODAL -->
