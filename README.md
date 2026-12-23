@@ -290,3 +290,17 @@ password, access token or other confidential account information.
 CSIRDG is an evolving diagnostic platform. Features, question coverage
 and analysis may be refined as the platform develops. Always refer to
 the live website for the current user experience.
+
+---
+
+## About, privacy and support pages
+
+The website includes dedicated information pages linked from the landing-page footer:
+
+- `about.html` — About CSIRDG and how the diagnostic platform works.
+- `privacy.html` — Information collected, how it is used, service providers and privacy requests.
+- `terms.html` — Account responsibilities, permitted use and service terms.
+- `refund.html` — Manual UPI verification, payment issues and refund requests.
+- `contact.html` — Support and feedback contact details.
+
+These pages are static informational pages. Privacy, terms and refund wording should be reviewed against the operator's actual practices and applicable Indian legal requirements before public launch. The pages do not themselves create automated account deletion or refund processing features.

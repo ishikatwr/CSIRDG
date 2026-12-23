@@ -122,6 +122,29 @@
             line-height: 1.5;
         }
 
+
+        .site-footer-nav {
+            display: flex;
+            justify-content: center;
+            flex-wrap: wrap;
+            gap: 12px 20px;
+            margin-top: 24px;
+            padding-top: 20px;
+            border-top: 1px solid var(--border);
+        }
+        .site-footer-nav a, .contact-links a {
+            color: #9db4ff;
+            text-decoration: none;
+            font-size: 13px;
+        }
+        .site-footer-nav a:hover, .contact-links a:hover { text-decoration: underline; }
+        .site-footer-copy {
+            margin: 18px 0 0;
+            color: var(--muted);
+            font-size: 12px;
+            text-align: center;
+        }
+
         /* Auth */
         .auth-screen {
             position: fixed;
@@ -580,6 +603,15 @@
                 <a href="https://wa.me/918962260961" target="_blank" rel="noopener noreferrer">WhatsApp: 8962260961</a>
                 <a href="mailto:ending2030@gmail.com">Email: ending2030@gmail.com</a>
             </div>
+
+            <nav class="site-footer-nav" aria-label="Website information">
+                <a href="about.html">About CSIRDG</a>
+                <a href="privacy.html">Privacy Policy</a>
+                <a href="terms.html">Terms &amp; Conditions</a>
+                <a href="refund.html">Refund &amp; Cancellation</a>
+                <a href="contact.html">Contact Us</a>
+            </nav>
+            <p class="site-footer-copy">© 2026 CSIRDG. All rights reserved.</p>
         </footer>
     </section>
 
