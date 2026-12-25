@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://ishikatwr.github.io/CSIRDG/sitemap.xml
+Sitemap: https://ishikatwr.github.io/CSIRDG/sitemap-csirdg.xml
