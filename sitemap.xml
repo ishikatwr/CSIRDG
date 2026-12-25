@@ -1,9 +1,28 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-  <url><loc>https://ishikatwr.github.io/CSIRDG/</loc><changefreq>monthly</changefreq><priority>1.0</priority></url>
-  <url><loc>https://ishikatwr.github.io/CSIRDG/about.html</loc><changefreq>monthly</changefreq><priority>0.5</priority></url>
-  <url><loc>https://ishikatwr.github.io/CSIRDG/privacy.html</loc><changefreq>monthly</changefreq><priority>0.5</priority></url>
-  <url><loc>https://ishikatwr.github.io/CSIRDG/terms.html</loc><changefreq>monthly</changefreq><priority>0.5</priority></url>
-  <url><loc>https://ishikatwr.github.io/CSIRDG/refund.html</loc><changefreq>monthly</changefreq><priority>0.5</priority></url>
-  <url><loc>https://ishikatwr.github.io/CSIRDG/contact.html</loc><changefreq>monthly</changefreq><priority>0.5</priority></url>
+
+  <url>
+    <loc>https://ishikatwr.github.io/CSIRDG/</loc>
+  </url>
+
+  <url>
+    <loc>https://ishikatwr.github.io/CSIRDG/about.html</loc>
+  </url>
+
+  <url>
+    <loc>https://ishikatwr.github.io/CSIRDG/privacy.html</loc>
+  </url>
+
+  <url>
+    <loc>https://ishikatwr.github.io/CSIRDG/terms.html</loc>
+  </url>
+
+  <url>
+    <loc>https://ishikatwr.github.io/CSIRDG/refund.html</loc>
+  </url>
+
+  <url>
+    <loc>https://ishikatwr.github.io/CSIRDG/contact.html</loc>
+  </url>
+
 </urlset>
